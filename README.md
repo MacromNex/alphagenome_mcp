@@ -199,24 +199,31 @@ mamba run -p ./env python scripts/batch_sequence_analysis.py \
 ### Option 1: Using fastmcp (Recommended)
 
 ```bash
-# Install MCP server for Claude Code (FastMCP 4.x syntax)
+# FastMCP 4.x syntax -- see the prerequisites below
 mamba run -p ./env fastmcp install claude-code src/server.py --name AlphaGenome-MCP-Server
 ```
 
-> **⚠️ Local annotation (added 2026-09-25) -- Option 1 is not usable as-is on this machine.**
+> **⚠️ Local annotation (added 2026-09-25) -- Option 1 has two prerequisites.**
 >
-> FastMCP 2.x took the server file as the first positional argument
-> (`fastmcp install src/server.py --name X`); FastMCP 4.x requires a client
-> sub-command (`fastmcp install claude-code src/server.py --name X`). With the
-> old form, FastMCP 4.0.5 aborts with `Unknown command "src/server.py"`.
+> **1. Use the FastMCP 4.x syntax.** FastMCP 2.x took the server file as the
+> first positional argument (`fastmcp install src/server.py --name X`); 4.x
+> requires a client sub-command, as written above. With the old form, FastMCP
+> 4.0.5 aborts with `Unknown command "src/server.py"`.
 >
-> More importantly, the entry that FastMCP generates launches the server via
-> `uv run --with fastmcp fastmcp run <file>`, and **`uv` is not installed here**,
-> so such a registration can never start (Claude Code reports
-> `✘ Failed to connect — ENOENT: Executable not found in $PATH: "uv"`).
+> **2. `uv` must be installed and on `PATH`.** The entry FastMCP generates
+> launches the server as `uv run --with fastmcp fastmcp run <file>`, so without
+> `uv` Claude Code reports
+> `✘ Failed to connect — ENOENT: Executable not found in $PATH: "uv"`.
+> Install it once with:
 >
-> Use **Option 2** or **Option 3** instead: they invoke
-> `env/bin/python src/server.py` directly and need no `uv`.
+> ```bash
+> curl -LsSf https://astral.sh/uv/install.sh | sh    # installs to ~/.local/bin
+> uv --version                                       # e.g. uv 0.12.19
+> ```
+>
+> Verified 2026-09-25 with uv 0.12.19 and FastMCP 4.0.5: once `uv` is installed,
+> the generated command starts and reaches `src/server.py`, both when run inside
+> the repo and from an unrelated directory.
 
 ### Option 2: Manual Installation for Claude Code
 
