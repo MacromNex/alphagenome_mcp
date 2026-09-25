@@ -178,7 +178,7 @@ mamba run -p ./env python scripts/genomic_interval_analysis.py \
 
 ```bash
 mamba run -p ./env python scripts/variant_effect_prediction.py \
-  --variant chr1:1001000A>G \
+  --variant "chr1:1001000A>G" \
   --interval chr1:1000000-1002048 \
   --output results/variant_effects.json
 ```
@@ -424,7 +424,7 @@ Analyze genomic interval "chr1:1000000-1002048" for ATAC-seq accessibility and D
 **Using Script:**
 ```bash
 mamba run -p ./env python scripts/variant_effect_prediction.py \
-  --variant chr1:1001000A>G \
+  --variant "chr1:1001000A>G" \
   --interval chr1:1000000-1002048 \
   --output results/variant_analysis.json
 ```
