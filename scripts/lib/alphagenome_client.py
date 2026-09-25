@@ -17,6 +17,70 @@ from typing import Dict, List, Any, Optional
 # Check if we should use mock mode for testing
 USE_MOCK = os.getenv('ALPHAGENOME_USE_MOCK', 'false').lower() == 'true'
 
+# ---------------------------------------------------------------------------
+# Output-type handling
+#
+# The real AlphaGenome API returns only the output types that were actually
+# requested, so the mock has to do the same -- otherwise metadata["output_types"]
+# cannot be trusted to describe which features were really computed.
+# Canonical names match scripts/lib/utils.py:validate_output_types().
+# ---------------------------------------------------------------------------
+
+# output type -> key inside predict_sequence()["predictions"] (also reused for
+# the reference/alternate blocks of predict_variant())
+SEQUENCE_PREDICTION_KEYS = {
+    "atac": "atac_accessibility",
+    "cage": "cage_tss",
+    "dnase": "dnase_hypersensitivity",
+    "histone_marks": "histone_marks",
+    "gene_expression": "gene_expression",
+}
+
+# output type -> key inside predict_interval()["predictions"]
+INTERVAL_PREDICTION_KEYS = {
+    "atac": "atac_accessibility_scores",
+    "cage": "cage_tss_scores",
+    "dnase": "dnase_hypersensitivity_scores",
+    "histone_marks": "histone_marks_scores",
+    "gene_expression": "gene_expression_scores",
+}
+
+# output type -> key inside predict_variant()["predictions"]["effects"]
+VARIANT_EFFECT_KEYS = {
+    "atac": "atac_change",
+    "cage": "cage_change",
+    "dnase": "dnase_change",
+    "histone_marks": "histone_marks_change",
+    "gene_expression": "gene_expression_change",
+}
+
+DEFAULT_SEQUENCE_OUTPUT_TYPES = ["atac", "cage", "dnase"]
+DEFAULT_INTERVAL_OUTPUT_TYPES = ["atac"]
+DEFAULT_VARIANT_OUTPUT_TYPES = ["atac", "cage", "dnase"]
+
+
+def resolve_output_types(output_types: Optional[List[str]],
+                         key_map: Dict[str, str],
+                         default: List[str]) -> List[str]:
+    """Return the concrete, ordered list of output types to produce.
+
+    ``None`` (or an empty list) means the caller did not restrict the set, so
+    the documented default applies. Unknown names raise ValueError instead of
+    being silently dropped, so a typo can never masquerade as a valid result.
+    """
+    if not output_types:
+        return list(default)
+
+    resolved: List[str] = []
+    for raw in output_types:
+        name = str(raw).lower()
+        if name not in key_map:
+            raise ValueError(
+                f"Unknown output type: {raw!r}. Valid types: {sorted(key_map)}")
+        if name not in resolved:
+            resolved.append(name)
+    return resolved
+
 
 class MockAlphaGenomeClient:
     """
@@ -41,6 +105,9 @@ class MockAlphaGenomeClient:
         # Generate mock genomic predictions
         num_predictions = max(1, sequence_length // 20)
 
+        requested_types = resolve_output_types(
+            output_types, SEQUENCE_PREDICTION_KEYS, DEFAULT_SEQUENCE_OUTPUT_TYPES)
+
         result = {
             "success": True,
             "sequence_info": {
@@ -49,14 +116,15 @@ class MockAlphaGenomeClient:
                 "gc_content": round(gc_content, 2)
             },
             "predictions": {
-                "atac_accessibility": [round(random.uniform(0.0, 1.0), 4) for _ in range(num_predictions)],
-                "cage_tss": [round(random.uniform(0.0, 1.0), 4) for _ in range(num_predictions)],
-                "dnase_hypersensitivity": [round(random.uniform(0.0, 1.0), 4) for _ in range(num_predictions)]
+                SEQUENCE_PREDICTION_KEYS[ot]: [
+                    round(random.uniform(0.0, 1.0), 4) for _ in range(num_predictions)
+                ]
+                for ot in requested_types
             },
             "metadata": {
                 "organism": organism,
                 "model_version": self.model_version,
-                "output_types": output_types or ["atac", "cage", "dnase"]
+                "output_types": requested_types
             }
         }
         return result
@@ -71,14 +139,31 @@ class MockAlphaGenomeClient:
         interval_length = end - start
         num_scores = max(10, interval_length // 1000)
 
-        # Generate accessibility scores
-        scores = [round(random.uniform(0.1, 0.9), 4) for _ in range(num_scores)]
+        requested_types = resolve_output_types(
+            output_types, INTERVAL_PREDICTION_KEYS, DEFAULT_INTERVAL_OUTPUT_TYPES)
 
-        # Identify peaks (scores > threshold)
-        threshold = 0.7
-        peaks = [{"position": start + i * (interval_length // num_scores),
-                 "score": score}
-                for i, score in enumerate(scores) if score > threshold]
+        # One score series per requested output type
+        predictions: Dict[str, Any] = {
+            INTERVAL_PREDICTION_KEYS[ot]: [
+                round(random.uniform(0.1, 0.9), 4) for _ in range(num_scores)
+            ]
+            for ot in requested_types
+        }
+
+        # Peaks and summary are derived from the ATAC accessibility series, so
+        # they are only meaningful when ATAC was actually requested.
+        if "atac" in requested_types:
+            scores = predictions[INTERVAL_PREDICTION_KEYS["atac"]]
+            threshold = 0.7
+            peaks = [{"position": start + i * (interval_length // num_scores),
+                      "score": score}
+                     for i, score in enumerate(scores) if score > threshold]
+            predictions["peaks"] = peaks
+            predictions["summary"] = {
+                "total_scores": len(scores),
+                "peaks_detected": len(peaks),
+                "mean_accessibility": round(sum(scores) / len(scores), 4)
+            }
 
         result = {
             "success": True,
@@ -90,18 +175,10 @@ class MockAlphaGenomeClient:
                 "length": interval_length,
                 "organism": organism
             },
-            "predictions": {
-                "atac_accessibility_scores": scores,
-                "peaks": peaks,
-                "summary": {
-                    "total_scores": len(scores),
-                    "peaks_detected": len(peaks),
-                    "mean_accessibility": round(sum(scores) / len(scores), 4)
-                }
-            },
+            "predictions": predictions,
             "metadata": {
                 "model_version": self.model_version,
-                "output_types": output_types or ["atac"]
+                "output_types": requested_types
             }
         }
         return result
@@ -114,22 +191,34 @@ class MockAlphaGenomeClient:
         """Mock variant effect prediction."""
         time.sleep(0.1)
 
-        # Generate mock predictions for reference and alternate
-        ref_predictions = {
-            "atac_accessibility": round(random.uniform(0.2, 0.8), 4),
-            "cage_tss": round(random.uniform(0.1, 0.7), 4),
-            "dnase_hypersensitivity": round(random.uniform(0.3, 0.9), 4)
-        }
+        requested_types = resolve_output_types(
+            output_types, SEQUENCE_PREDICTION_KEYS, DEFAULT_VARIANT_OUTPUT_TYPES)
 
+        # Reference value range and maximum ALT shift per output type
+        reference = {
+            "atac": round(random.uniform(0.2, 0.8), 4),
+            "cage": round(random.uniform(0.1, 0.7), 4),
+            "dnase": round(random.uniform(0.3, 0.9), 4),
+            "histone_marks": round(random.uniform(0.1, 0.9), 4),
+            "gene_expression": round(random.uniform(0.1, 0.9), 4),
+        }
+        max_delta = {"atac": 0.3, "cage": 0.2, "dnase": 0.4,
+                     "histone_marks": 0.3, "gene_expression": 0.3}
+
+        # Generate mock predictions for reference and alternate, clamped to [0, 1]
+        ref_predictions = {SEQUENCE_PREDICTION_KEYS[ot]: reference[ot]
+                           for ot in requested_types}
         alt_predictions = {
-            "atac_accessibility": round(ref_predictions["atac_accessibility"] + random.uniform(-0.3, 0.3), 4),
-            "cage_tss": round(ref_predictions["cage_tss"] + random.uniform(-0.2, 0.2), 4),
-            "dnase_hypersensitivity": round(ref_predictions["dnase_hypersensitivity"] + random.uniform(-0.4, 0.4), 4)
+            SEQUENCE_PREDICTION_KEYS[ot]: max(0.0, min(1.0, round(
+                reference[ot] + random.uniform(-max_delta[ot], max_delta[ot]), 4)))
+            for ot in requested_types
         }
-
-        # Clamp values to [0, 1]
-        for key in alt_predictions:
-            alt_predictions[key] = max(0, min(1, alt_predictions[key]))
+        effects = {
+            VARIANT_EFFECT_KEYS[ot]: round(
+                alt_predictions[SEQUENCE_PREDICTION_KEYS[ot]]
+                - ref_predictions[SEQUENCE_PREDICTION_KEYS[ot]], 4)
+            for ot in requested_types
+        }
 
         result = {
             "success": True,
@@ -145,15 +234,11 @@ class MockAlphaGenomeClient:
             "predictions": {
                 "reference": ref_predictions,
                 "alternate": alt_predictions,
-                "effects": {
-                    "atac_change": round(alt_predictions["atac_accessibility"] - ref_predictions["atac_accessibility"], 4),
-                    "cage_change": round(alt_predictions["cage_tss"] - ref_predictions["cage_tss"], 4),
-                    "dnase_change": round(alt_predictions["dnase_hypersensitivity"] - ref_predictions["dnase_hypersensitivity"], 4)
-                }
+                "effects": effects
             },
             "metadata": {
                 "model_version": self.model_version,
-                "output_types": output_types or ["atac", "cage", "dnase"]
+                "output_types": requested_types
             }
         }
         return result
@@ -236,7 +321,8 @@ class MockAlphaGenomeClient:
             "results": results,
             "metadata": {
                 "model_version": self.model_version,
-                "output_types": output_types or ["atac", "cage", "dnase"]
+                "output_types": resolve_output_types(
+                    output_types, SEQUENCE_PREDICTION_KEYS, DEFAULT_SEQUENCE_OUTPUT_TYPES)
             }
         }
 
