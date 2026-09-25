@@ -61,6 +61,30 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 
 ## Installation
 
+> **⚠️ Local annotation (added 2026-09-25) — installed dependency versions differ from this document.**
+>
+> `reports/step3_environment.md` records (and the commands below assume)
+> `fastmcp==2.14.1` and `alphagenome==0.5.1`. The conda environment actually in use at `./env`
+> was measured on 2026-09-25 as:
+>
+> | Package | Documented in this README | Actually installed in `./env` |
+> |---|---|---|
+> | `fastmcp` | 2.14.1 | **4.0.5** (major version jump) |
+> | `alphagenome` | 0.5.1 | **0.9.0** |
+> | `click` | 8.3.1 | 8.5.0 |
+> | `numpy` | 2.4.0 | 2.4.6 |
+> | `tqdm` | 4.67.1 | 4.70.1 |
+> | `loguru` / `pandas` | 0.7.3 / 2.3.3 | 0.7.3 / 2.3.3 (unchanged) |
+>
+> FastMCP 4.x contains breaking API changes relative to 2.x, so any step below that relies on
+> `fastmcp install`, `fastmcp dev`, or `mcp.list_tools()` may behave differently from what is
+> documented here. The commands in this document are executed **as-is** against the versions
+> currently installed; nothing is pinned, and nothing is downgraded.
+>
+> The import check at the end of this section still passes:
+> `✓ Installation successful`.
+>
+
 ### Prerequisites
 - Conda or Mamba (mamba recommended for faster installation)
 - Python 3.10+
