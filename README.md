@@ -199,9 +199,24 @@ mamba run -p ./env python scripts/batch_sequence_analysis.py \
 ### Option 1: Using fastmcp (Recommended)
 
 ```bash
-# Install MCP server for Claude Code
-mamba run -p ./env fastmcp install src/server.py --name AlphaGenome-MCP-Server
+# Install MCP server for Claude Code (FastMCP 4.x syntax)
+mamba run -p ./env fastmcp install claude-code src/server.py --name AlphaGenome-MCP-Server
 ```
+
+> **⚠️ Local annotation (added 2026-09-25) -- Option 1 is not usable as-is on this machine.**
+>
+> FastMCP 2.x took the server file as the first positional argument
+> (`fastmcp install src/server.py --name X`); FastMCP 4.x requires a client
+> sub-command (`fastmcp install claude-code src/server.py --name X`). With the
+> old form, FastMCP 4.0.5 aborts with `Unknown command "src/server.py"`.
+>
+> More importantly, the entry that FastMCP generates launches the server via
+> `uv run --with fastmcp fastmcp run <file>`, and **`uv` is not installed here**,
+> so such a registration can never start (Claude Code reports
+> `✘ Failed to connect — ENOENT: Executable not found in $PATH: "uv"`).
+>
+> Use **Option 2** or **Option 3** instead: they invoke
+> `env/bin/python src/server.py` directly and need no `uv`.
 
 ### Option 2: Manual Installation for Claude Code
 
