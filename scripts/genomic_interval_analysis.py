@@ -201,14 +201,22 @@ Examples:
             pretty=args.pretty
         )
 
-        # Output results if not saved to file
-        if not args.output:
-            write_output(result, pretty=args.pretty)
+        # Report the outcome before exiting. A failed run must never claim
+        # success, and must never silently drop its error payload when
+        # --output was requested.
+        if result.get('success', False):
+            if args.output:
+                print(f"✅ Success: {result.get('output_file') or args.output}")
+            else:
+                write_output(result, pretty=args.pretty)
         else:
-            print(f"✅ Success: {result.get('output_file', 'Completed')}")
-
-        # Exit with error code if analysis failed
-        if not result.get('success', False):
+            if args.output:
+                # Persist the error next to the requested output path
+                write_output(result, args.output, args.pretty)
+                print(f"❌ Failed: {args.output} — {result.get('error', 'unknown error')}",
+                      file=sys.stderr)
+            else:
+                write_output(result, pretty=args.pretty)
             sys.exit(1)
 
         return result
