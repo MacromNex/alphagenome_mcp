@@ -58,17 +58,21 @@ def parse_variant_string(variant_str: str) -> Tuple[str, int, str, str]:
     Raises:
         ValueError: If variant format is invalid
     """
-    # Match patterns like chr1:1001000A>G
+    # Match patterns like chr1:1001000A>G.
+    # Match case-insensitively (so lowercase alleles such as "a>g" are
+    # accepted) but keep the chromosome exactly as the caller wrote it --
+    # chromosome naming is case-sensitive in reference data (UCSC "chr1"
+    # vs Ensembl "1" vs NCBI "NC_000001.11", and "CHR1" is none of them).
     pattern = r'^([^:]+):(\d+)([ATGCN]+)>([ATGCN]+)$'
-    match = re.match(pattern, variant_str.strip().upper())
+    match = re.match(pattern, variant_str.strip(), re.IGNORECASE)
 
     if not match:
         raise ValueError(f"Invalid variant format: {variant_str}. Expected format: chr:posREF>ALT (e.g., chr1:1001000A>G)")
 
     chromosome = match.group(1)
     position = int(match.group(2))
-    ref = match.group(3)
-    alt = match.group(4)
+    ref = match.group(3).upper()
+    alt = match.group(4).upper()
 
     if position < 0:
         raise ValueError(f"Position ({position}) cannot be negative")
