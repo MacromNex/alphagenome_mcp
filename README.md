@@ -189,8 +189,7 @@ mamba run -p ./env python scripts/variant_effect_prediction.py \
 mamba run -p ./env python scripts/batch_sequence_analysis.py \
   --input examples/data/sequences.txt \
   --max-workers 3 \
-  --output-types atac cage \
-  --summary
+  --output-types atac cage
 ```
 
 ---
@@ -461,8 +460,7 @@ Score variant chr1:1001000A>G for pathogenicity using score_variant_pathogenicit
 ```bash
 mamba run -p ./env python scripts/batch_sequence_analysis.py \
   --input examples/data/sequences.txt \
-  --max-workers 3 \
-  --summary
+  --max-workers 3
 ```
 
 **Using MCP (in Claude Code):**
