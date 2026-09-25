@@ -130,7 +130,7 @@ def predict_dna_sequence(
         from dna_sequence_prediction import run_dna_sequence_prediction
 
         result = run_dna_sequence_prediction(
-            sequence=sequence,
+            input_sequence=sequence,
             input_file=input_file,
             organism=organism,
             output_types=output_types,
