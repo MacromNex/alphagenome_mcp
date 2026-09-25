@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 
 from alphagenome_client import AlphaGenomeClient
 from file_io import load_sequence_from_file, write_output
-from utils import get_api_key, handle_error, add_metadata, create_sequence_metadata, validate_output_types
+from utils import get_api_key, handle_error, add_metadata, create_sequence_metadata, resolve_requested_output_types
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -107,11 +107,10 @@ def run_dna_sequence_prediction(
         if invalid_chars:
             raise ValueError(f"Invalid DNA characters found: {invalid_chars}. Only A, T, G, C, N are allowed")
 
-        # Set output types
-        if all_outputs:
-            requested_output_types = None
-        else:
-            requested_output_types = validate_output_types(output_types)
+        # Set output types. --all-outputs really requests all of them now;
+        # output_types_label records which of the three cases applied.
+        requested_output_types, output_types_label = resolve_requested_output_types(
+            output_types, all_outputs)
 
         # Get API key
         client_api_key = get_api_key(api_key)
@@ -134,7 +133,7 @@ def run_dna_sequence_prediction(
         result = {
             "success": True,
             "result": prediction_result,
-            "metadata": create_sequence_metadata(sequence, organism, requested_output_types),
+            "metadata": create_sequence_metadata(sequence, organism, output_types_label),
             "output_file": None
         }
 

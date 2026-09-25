@@ -121,6 +121,33 @@ def get_project_root() -> str:
         return script_dir
 
 
+# Canonical output types supported by the API. Order is meaningful: it is the
+# order in which the client emits the corresponding prediction blocks.
+VALID_OUTPUT_TYPES = ("atac", "cage", "dnase", "histone_marks", "gene_expression")
+
+
+def resolve_requested_output_types(output_types: Optional[List[str]],
+                                   all_outputs: bool = False):
+    """Decide which output types to request, and how to label that choice.
+
+    Returns:
+        Tuple ``(types_to_request, label)``:
+
+        * ``--all-outputs``            -> ``(all five types, "all")``
+        * explicit ``--output-types``  -> ``(validated list, that list)``
+        * neither flag given           -> ``(None, "default")``
+
+    ``None`` means "let the client use its documented default set", so it must
+    not be reported as ``"all"`` -- conflating the two is what made
+    ``output_types_requested`` lie about what was actually computed.
+    """
+    if all_outputs:
+        return list(VALID_OUTPUT_TYPES), "all"
+
+    validated = validate_output_types(output_types)
+    return validated, (validated or "default")
+
+
 def validate_output_types(output_types: Optional[List[str]]) -> Optional[List[str]]:
     """
     Validate and normalize output types.
@@ -137,7 +164,7 @@ def validate_output_types(output_types: Optional[List[str]]) -> Optional[List[st
     if output_types is None:
         return None
 
-    valid_output_types = {'atac', 'cage', 'dnase', 'histone_marks', 'gene_expression'}
+    valid_output_types = set(VALID_OUTPUT_TYPES)
     normalized_types = [ot.lower() for ot in output_types]
 
     invalid_types = set(normalized_types) - valid_output_types
@@ -165,14 +192,15 @@ def calculate_gc_content(sequence: str) -> float:
 
 
 def create_sequence_metadata(sequence: str, organism: str = "human",
-                           output_types: Optional[List[str]] = None) -> Dict[str, Any]:
+                           output_types_requested: Optional[Any] = None) -> Dict[str, Any]:
     """
     Create metadata for sequence analysis.
 
     Args:
         sequence: DNA sequence
         organism: Target organism
-        output_types: Requested output types
+        output_types_requested: Label describing the request -- one of "all",
+            "default", or the explicit list of requested output types
 
     Returns:
         Metadata dictionary
@@ -181,5 +209,5 @@ def create_sequence_metadata(sequence: str, organism: str = "human",
         'sequence_length': len(sequence),
         'gc_content': round(calculate_gc_content(sequence), 2),
         'organism': organism,
-        'output_types_requested': output_types or 'all'
+        'output_types_requested': output_types_requested or 'default'
     }

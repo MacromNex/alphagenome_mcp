@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 from alphagenome_client import AlphaGenomeClient
 from file_io import write_output
 from parsers import parse_interval_string, validate_genomic_coordinates
-from utils import get_api_key, handle_error, add_metadata, validate_output_types
+from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -84,11 +84,10 @@ def run_genomic_interval_analysis(
         chromosome, start, end = parse_interval_string(interval)
         validate_genomic_coordinates(chromosome, start, end)
 
-        # Set output types
-        if all_outputs:
-            requested_output_types = None
-        else:
-            requested_output_types = validate_output_types(output_types)
+        # Set output types. --all-outputs really requests all of them now;
+        # output_types_label records which of the three cases applied.
+        requested_output_types, output_types_label = resolve_requested_output_types(
+            output_types, all_outputs)
 
         # Get API key
         client_api_key = get_api_key(api_key)
@@ -120,7 +119,7 @@ def run_genomic_interval_analysis(
                 "end": end,
                 "length": end - start,
                 "organism": organism,
-                "output_types_requested": requested_output_types or 'all'
+                "output_types_requested": output_types_label
             },
             "output_file": None
         }
