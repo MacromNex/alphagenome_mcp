@@ -12,6 +12,7 @@ import json
 import os
 import time
 import random
+from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, List, Any, Optional
 
 # Check if we should use mock mode for testing
@@ -314,22 +315,37 @@ class MockAlphaGenomeClient:
 
     def predict_sequences(self, sequences: List[str], organism: str = "human",
                          output_types: Optional[List[str]] = None,
-                         ontology_terms: Optional[List[str]] = None) -> Dict[str, Any]:
-        """Mock batch sequence prediction."""
+                         ontology_terms: Optional[List[str]] = None,
+                         max_workers: Optional[int] = None) -> Dict[str, Any]:
+        """Mock batch sequence prediction.
+
+        Sequences are analysed concurrently with at most ``max_workers`` worker
+        threads. ``None`` or ``1`` runs sequentially. Results always keep the
+        input order, i.e. ``results[i]`` corresponds to ``sequences[i]``.
+        """
         time.sleep(0.2)
 
-        results = []
-        for i, sequence in enumerate(sequences):
-            result = self.predict_sequence(sequence, organism, output_types, ontology_terms)
+        workers = max(1, int(max_workers or 1))
+
+        def analyse(sequence: str) -> Dict[str, Any]:
+            return self.predict_sequence(sequence, organism, output_types, ontology_terms)
+
+        if workers == 1 or len(sequences) <= 1:
+            results = [analyse(sequence) for sequence in sequences]
+        else:
+            with ThreadPoolExecutor(max_workers=min(workers, len(sequences))) as pool:
+                results = list(pool.map(analyse, sequences))
+
+        for i, result in enumerate(results):
             result["sequence_index"] = i
-            results.append(result)
 
         return {
             "success": True,
             "batch_info": {
                 "total_sequences": len(sequences),
                 "processed": len(results),
-                "organism": organism
+                "organism": organism,
+                "max_workers": workers
             },
             "results": results,
             "metadata": {
@@ -515,7 +531,8 @@ class AlphaGenomeClient:
 
     def predict_sequences(self, sequences: List[str], organism: str = "human",
                          output_types: Optional[List[str]] = None,
-                         ontology_terms: Optional[List[str]] = None) -> Dict[str, Any]:
+                         ontology_terms: Optional[List[str]] = None,
+                         max_workers: Optional[int] = None) -> Dict[str, Any]:
         """Predict genomic features for multiple DNA sequences."""
         if not sequences:
             return {
@@ -524,7 +541,8 @@ class AlphaGenomeClient:
                 "type": "ValueError"
             }
 
-        return self.client.predict_sequences(sequences, organism, output_types, ontology_terms)
+        return self.client.predict_sequences(sequences, organism, output_types,
+                                             ontology_terms, max_workers)
 
     def get_output_metadata(self, organism: str = "human") -> Dict[str, Any]:
         """Get metadata about available outputs."""

@@ -63,7 +63,7 @@ def run_batch_sequence_analysis(
         output_types: List of output types to request (e.g., ["atac", "cage", "dnase"])
         all_outputs: Request all available output types
         api_key: AlphaGenome API key (optional, reads from env)
-        max_workers: Maximum number of parallel workers (for future use)
+        max_workers: Maximum number of parallel worker threads
         pretty: Pretty print JSON output
         **kwargs: Override specific config parameters
 
@@ -111,7 +111,8 @@ def run_batch_sequence_analysis(
         batch_result = client.predict_sequences(
             sequences=sequences,
             organism=organism,
-            output_types=requested_output_types
+            output_types=requested_output_types,
+            max_workers=max_workers
         )
 
         # Check if prediction was successful
