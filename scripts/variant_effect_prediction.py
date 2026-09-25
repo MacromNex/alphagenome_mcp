@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 from alphagenome_client import AlphaGenomeClient
 from file_io import write_output
 from parsers import parse_interval_string, parse_variant_string, validate_variant_in_interval
-from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types
+from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -235,13 +235,7 @@ Examples:
             else:
                 write_output(result, pretty=args.pretty)
         else:
-            if args.output:
-                # Persist the error next to the requested output path
-                write_output(result, args.output, args.pretty)
-                print(f"❌ Failed: {args.output} — {result.get('error', 'unknown error')}",
-                      file=sys.stderr)
-            else:
-                write_output(result, pretty=args.pretty)
+            report_failure(result, args.output, args.pretty)
             sys.exit(1)
 
         return result
@@ -250,8 +244,8 @@ Examples:
         print("\n⚠️  Operation cancelled by user")
         sys.exit(1)
     except Exception as e:
-        error_result = handle_error(e, "variant_effect_prediction.py")
-        write_output(error_result, pretty=args.pretty)
+        # Same reporting path as a returned failure, so the two cannot drift
+        report_failure(handle_error(e, "variant_effect_prediction.py"), args.output, args.pretty)
         sys.exit(1)
 
 

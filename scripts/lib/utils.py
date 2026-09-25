@@ -8,6 +8,8 @@ import os
 import sys
 from typing import Dict, Any, Optional, List
 
+from file_io import write_output
+
 
 def get_api_key(provided_key: Optional[str] = None) -> str:
     """
@@ -85,6 +87,30 @@ def add_metadata(result: Dict[str, Any], script_name: str, **kwargs) -> Dict[str
     })
 
     return result
+
+
+def report_failure(result: Dict[str, Any], output_file: Optional[str] = None,
+                   pretty: bool = False) -> None:
+    """Emit a failed result consistently, whichever way it was produced.
+
+    If an output path was requested, the error payload is persisted there and
+    a short marker is printed to stderr; otherwise the payload goes to stdout.
+
+    Both the "call returned success=False" path and the unexpected-exception
+    path go through here so they cannot drift apart again -- previously the
+    exception path printed to stdout only, never wrote the requested output
+    file and never emitted the failure marker.
+    """
+    if output_file:
+        try:
+            write_output(result, output_file, pretty)
+        except Exception as write_exc:  # reporting must never mask the real error
+            print(f"⚠️  Could not write error payload to {output_file}: {write_exc}",
+                  file=sys.stderr)
+        print(f"❌ Failed: {output_file} — {result.get('error', 'unknown error')}",
+              file=sys.stderr)
+    else:
+        write_output(result, pretty=pretty)
 
 
 def check_mock_mode() -> bool:
