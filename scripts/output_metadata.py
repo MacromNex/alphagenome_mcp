@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 
 from alphagenome_client import AlphaGenomeClient
 from file_io import write_output
-from utils import get_api_key, handle_error, add_metadata
+from utils import get_api_key, handle_error, add_metadata, validate_organism
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -72,6 +72,9 @@ def run_output_metadata(
     script_name = "output_metadata.py"
 
     try:
+        # Validate the organism before doing any work
+        organism = validate_organism(organism)
+
         # Get API key
         client_api_key = get_api_key(api_key)
 

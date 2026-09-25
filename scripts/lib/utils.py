@@ -121,6 +121,32 @@ def get_project_root() -> str:
         return script_dir
 
 
+# Organisms supported by the API. Mirrors configs/default_config.json and the
+# supported_organisms block returned by the server's get_supported_organisms tool.
+SUPPORTED_ORGANISMS = ("human", "mouse", "fly")
+
+
+def validate_organism(organism: Optional[str]) -> str:
+    """Validate an organism name and return its canonical form.
+
+    Raises:
+        ValueError: if the organism is not one of SUPPORTED_ORGANISMS. Callers
+            used to pass unknown names straight through to the client, which
+            happily returned a successful-looking result for an organism the
+            API does not support at all.
+    """
+    if organism is None:
+        return SUPPORTED_ORGANISMS[0]
+
+    normalized = str(organism).strip().lower()
+    if normalized not in SUPPORTED_ORGANISMS:
+        raise ValueError(
+            f"Unsupported organism: {organism!r}. "
+            f"Supported organisms: {list(SUPPORTED_ORGANISMS)}")
+
+    return normalized
+
+
 # Canonical output types supported by the API. Order is meaningful: it is the
 # order in which the client emits the corresponding prediction blocks.
 VALID_OUTPUT_TYPES = ("atac", "cage", "dnase", "histone_marks", "gene_expression")
