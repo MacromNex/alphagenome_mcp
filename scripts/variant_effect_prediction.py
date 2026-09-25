@@ -118,6 +118,7 @@ def run_variant_effect_prediction(
             alt=alt,
             interval_start=interval_start,
             interval_end=interval_end,
+            interval_chromosome=interval_chromosome,
             organism=organism,
             output_types=requested_output_types
         )

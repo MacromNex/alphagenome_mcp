@@ -185,11 +185,19 @@ class MockAlphaGenomeClient:
 
     def predict_variant(self, chromosome: str, position: int, ref: str, alt: str,
                        interval_start: int, interval_end: int,
+                       interval_chromosome: Optional[str] = None,
                        organism: str = "human",
                        output_types: Optional[List[str]] = None,
                        ontology_terms: Optional[List[str]] = None) -> Dict[str, Any]:
-        """Mock variant effect prediction."""
+        """Mock variant effect prediction.
+
+        ``interval_chromosome`` is the chromosome the interval belongs to. It
+        defaults to ``chromosome`` for backwards compatibility, but callers
+        should pass it explicitly: the interval must be reported with its own
+        chromosome, not with the variant's.
+        """
         time.sleep(0.1)
+        interval_chromosome = interval_chromosome or chromosome
 
         requested_types = resolve_output_types(
             output_types, SEQUENCE_PREDICTION_KEYS, DEFAULT_VARIANT_OUTPUT_TYPES)
@@ -228,7 +236,7 @@ class MockAlphaGenomeClient:
                 "position": position,
                 "reference": ref,
                 "alternate": alt,
-                "interval": f"{chromosome}:{interval_start}-{interval_end}",
+                "interval": f"{interval_chromosome}:{interval_start}-{interval_end}",
                 "organism": organism
             },
             "predictions": {
@@ -245,9 +253,14 @@ class MockAlphaGenomeClient:
 
     def score_variant(self, chromosome: str, position: int, ref: str, alt: str,
                      interval_start: int, interval_end: int,
+                     interval_chromosome: Optional[str] = None,
                      organism: str = "human") -> Dict[str, Any]:
-        """Mock variant scoring with multiple algorithms."""
+        """Mock variant scoring with multiple algorithms.
+
+        See predict_variant() for the ``interval_chromosome`` contract.
+        """
         time.sleep(0.1)
+        interval_chromosome = interval_chromosome or chromosome
 
         # Mock scores for different algorithms
         algorithms = [
@@ -283,7 +296,7 @@ class MockAlphaGenomeClient:
                 "position": position,
                 "reference": ref,
                 "alternate": alt,
-                "interval": f"{chromosome}:{interval_start}-{interval_end}",
+                "interval": f"{interval_chromosome}:{interval_start}-{interval_end}",
                 "organism": organism
             },
             "scores": scores,
@@ -454,6 +467,7 @@ class AlphaGenomeClient:
 
     def predict_variant(self, chromosome: str, position: int, ref: str, alt: str,
                        interval_start: int, interval_end: int,
+                       interval_chromosome: Optional[str] = None,
                        organism: str = "human",
                        output_types: Optional[List[str]] = None,
                        ontology_terms: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -473,10 +487,12 @@ class AlphaGenomeClient:
                 "type": "ValueError"
             }
 
-        return self.client.predict_variant(chromosome, position, ref, alt, interval_start, interval_end, organism, output_types, ontology_terms)
+        return self.client.predict_variant(chromosome, position, ref, alt, interval_start, interval_end,
+                                           interval_chromosome, organism, output_types, ontology_terms)
 
     def score_variant(self, chromosome: str, position: int, ref: str, alt: str,
                      interval_start: int, interval_end: int,
+                     interval_chromosome: Optional[str] = None,
                      organism: str = "human") -> Dict[str, Any]:
         """Score a genetic variant using recommended scorers."""
         # Same validation as predict_variant
@@ -494,7 +510,8 @@ class AlphaGenomeClient:
                 "type": "ValueError"
             }
 
-        return self.client.score_variant(chromosome, position, ref, alt, interval_start, interval_end, organism)
+        return self.client.score_variant(chromosome, position, ref, alt, interval_start, interval_end,
+                                         interval_chromosome, organism)
 
     def predict_sequences(self, sequences: List[str], organism: str = "human",
                          output_types: Optional[List[str]] = None,
