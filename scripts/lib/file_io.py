@@ -68,13 +68,17 @@ def load_sequences_from_file(file_path: Union[str, Path]) -> List[str]:
         with open(file_path, 'r') as f:
             for line_num, line in enumerate(f, 1):
                 sequence = line.strip()
-                if sequence:  # Skip empty lines
-                    # Clean sequence (remove non-DNA characters)
-                    cleaned_sequence = ''.join(c.upper() for c in sequence if c.upper() in 'ATGCN')
-                    if cleaned_sequence:
-                        sequences.append(cleaned_sequence)
-                    else:
-                        raise ValueError(f"Line {line_num} contains no valid DNA characters: {sequence}")
+                # Skip blank lines and comments. The documented batch-file
+                # format is "one sequence per line, comments start with #", so
+                # comment text must never be cleaned into a pseudo-sequence.
+                if not sequence or sequence.startswith('#'):
+                    continue
+                # Clean sequence (remove non-DNA characters)
+                cleaned_sequence = ''.join(c.upper() for c in sequence if c.upper() in 'ATGCN')
+                if cleaned_sequence:
+                    sequences.append(cleaned_sequence)
+                else:
+                    raise ValueError(f"Line {line_num} contains no valid DNA characters: {sequence}")
 
         if not sequences:
             raise ValueError("No valid DNA sequences found in file")
