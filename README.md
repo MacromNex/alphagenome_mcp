@@ -608,8 +608,9 @@ claude mcp list
 ```bash
 # Test server directly
 mamba run -p ./env python -c "
+import asyncio
 from src.server import mcp
-tools = list(mcp.list_tools().keys())
+tools = [t.name for t in asyncio.run(mcp.list_tools())]
 print(f'✓ Found {len(tools)} tools: {tools[:5]}...')
 "
 ```
