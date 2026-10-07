@@ -142,6 +142,7 @@ You can use the scripts directly without MCP for local processing.
 | `scripts/variant_effect_prediction.py` | Predict effects of genetic variants | Variant functional assessment |
 | `scripts/variant_scoring.py` | Score variants with 19 pathogenicity algorithms | Clinical interpretation |
 | `scripts/batch_sequence_analysis.py` | Process multiple sequences in parallel | High-throughput analysis |
+| `scripts/batch_variant_analysis.py` | Run variant analysis for multiple variants in one job | Batch variant screening |
 | `scripts/output_metadata.py` | Retrieve API capabilities and output types | API exploration |
 
 ### Script Examples

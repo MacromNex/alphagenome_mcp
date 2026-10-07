@@ -504,26 +504,25 @@ def submit_batch_variant_analysis(
             "error": "Number of variants must match number of intervals"
         }
 
-    if analysis_type == "effects":
-        script_path = str(SCRIPTS_DIR / "variant_effect_prediction.py")
-    elif analysis_type == "scoring":
-        script_path = str(SCRIPTS_DIR / "variant_scoring.py")
-    else:
+    if analysis_type not in ("effects", "scoring"):
         return {
             "status": "error",
             "error": "analysis_type must be 'effects' or 'scoring'"
         }
 
-    # For batch processing, we'll process variants sequentially
-    # This could be enhanced to run multiple scripts in parallel
+    # A single job processes every variant; the batch script delegates each
+    # (variant, interval) pair to the single-variant implementation.
+    script_path = str(SCRIPTS_DIR / "batch_variant_analysis.py")
+
     variants_str = ",".join(variants)
     intervals_str = ",".join(intervals)
 
     return job_manager.submit_job(
         script_path=script_path,
         args={
-            "variant": variants_str,
-            "interval": intervals_str,
+            "variants": variants_str,
+            "intervals": intervals_str,
+            "analysis_type": analysis_type,
             "organism": organism,
             "output_types": output_types,
             "output_dir": output_dir

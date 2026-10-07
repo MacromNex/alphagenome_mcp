@@ -18,6 +18,7 @@ Clean, self-contained scripts extracted from use cases for MCP tool wrapping.
 | `variant_effect_prediction.py` | Predict effects of genetic variants | No | `configs/variant_analysis_config.json` | ✅ |
 | `variant_scoring.py` | Score variants with pathogenicity algorithms | No | `configs/variant_analysis_config.json` | ✅ |
 | `batch_sequence_analysis.py` | Analyze multiple sequences in batch | No | `configs/batch_analysis_config.json` | ✅ |
+| `batch_variant_analysis.py` | Run variant analysis for multiple variants | No | `configs/variant_analysis_config.json` | ✅ |
 | `output_metadata.py` | Get metadata about available outputs | No | None | ✅ |
 
 ## Dependencies

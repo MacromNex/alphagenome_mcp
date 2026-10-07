@@ -76,6 +76,7 @@ modules = [
     'variant_effect_prediction',
     'variant_scoring',
     'batch_sequence_analysis',
+    'batch_variant_analysis',
     'output_metadata'
 ]
 for module in modules:
