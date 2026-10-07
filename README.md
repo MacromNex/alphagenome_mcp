@@ -531,10 +531,10 @@ The `configs/` directory contains configuration templates:
 | Config | Description | Key Parameters |
 |--------|-------------|----------------|
 | `default_config.json` | Main configuration settings | `organism`, `output_types`, `validation` |
-| `dna_sequence_prediction_config.json` | DNA sequence analysis settings | `max_sequence_length`, `output_types` |
-| `genomic_interval_analysis_config.json` | Genomic interval settings | `coordinate_system`, `interval_limits` |
-| `variant_analysis_config.json` | Variant analysis settings | `scoring_algorithms`, `effect_thresholds` |
-| `batch_analysis_config.json` | Batch processing settings | `max_workers`, `max_sequences` |
+| `dna_sequence_prediction_config.json` | DNA sequence analysis settings | `sequence_validation`, `output_types` |
+| `genomic_interval_analysis_config.json` | Genomic interval settings | `interval_validation`, `analysis` |
+| `variant_analysis_config.json` | Variant analysis settings | `scoring`, `variant_validation` |
+| `batch_analysis_config.json` | Batch processing settings | `batch_processing`, `sequence_validation` |
 
 ### Config Example (default_config.json)
 
