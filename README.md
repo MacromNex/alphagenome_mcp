@@ -43,7 +43,7 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 │   └── output_metadata.py              # API metadata retrieval
 ├── examples/
 │   └── data/               # Demo data
-│       ├── sample_sequence.txt         # 56bp test sequence
+│       ├── sample_sequence.txt         # 59bp test sequence
 │       ├── sequences.txt              # 7 sequences for batch testing
 │       ├── test_sequence_16k.txt      # Large sequence (16KB)
 │       └── test_sequences_16k.txt     # Multiple large sequences
@@ -506,8 +506,8 @@ The `examples/data/` directory contains sample data for testing:
 
 | File | Description | Size | Use With |
 |------|-------------|------|----------|
-| `sample_sequence.txt` | Single 56bp test sequence for basic testing | 56bp | `predict_dna_sequence` |
-| `sequences.txt` | 7 synthetic sequences for batch testing | 12-21bp each | `submit_batch_sequence_analysis` |
+| `sample_sequence.txt` | Single 59bp test sequence for basic testing | 59bp | `predict_dna_sequence` |
+| `sequences.txt` | 7 synthetic sequences for batch testing | 20-21bp each | `submit_batch_sequence_analysis` |
 | `test_sequence_16k.txt` | Large sequence for performance testing | 16KB | Long-running tasks |
 | `test_sequences_16k.txt` | Multiple large sequences | Multiple 16KB | Batch processing |
 
