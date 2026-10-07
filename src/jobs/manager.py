@@ -106,8 +106,9 @@ class JobManager:
             self._save_metadata(job_id, metadata)
 
             try:
-                # Build command
-                cmd = ["python", script_path]
+                # Build command - use the interpreter running this server so
+                # the job does not depend on a "python" binary being on PATH.
+                cmd = [sys.executable, script_path]
 
                 # Add arguments
                 for key, value in args.items():
