@@ -117,13 +117,20 @@ for module in modules:
                 ["claude", "mcp", "list"],
                 capture_output=True, text=True, timeout=30
             )
-            success = self.server_name in result.stdout and "✓ Connected" in result.stdout
+            # Claude Code renders the healthy state as U+2714 (✔) in some
+            # versions and U+2713 (✓) in others, so accept either mark and
+            # treat an explicit connection failure as failure.
+            line = next((l for l in result.stdout.splitlines()
+                         if self.server_name in l), "")
+            connected = bool(line) and ("✔" in line or "✓" in line) \
+                and "Failed to connect" not in line
+            success = bool(line) and connected
             self.results["tests"]["claude_code_registration"] = {
                 "status": "passed" if success else "failed",
                 "output": result.stdout.strip(),
                 "error": result.stderr.strip() if result.stderr else "",
-                "found_server": self.server_name in result.stdout,
-                "server_connected": "✓ Connected" in result.stdout
+                "found_server": bool(line),
+                "server_connected": connected
             }
             if success:
                 self.log("✅ Claude Code registration test passed")
