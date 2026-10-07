@@ -185,41 +185,45 @@ print(f'Current jobs: {len(jobs.get("jobs", []))}')
             return False
 
     def test_example_data(self) -> bool:
-        """Test that example data files exist."""
+        """Test that every documented example data file exists and is non-empty."""
         self.log("Testing example data availability...")
         try:
             examples_dir = self.project_root / "examples" / "data"
+            # Exactly the files documented in README "Demo Data" and surfaced by
+            # the get_example_data MCP tool.
             test_files = [
-                "test_sequences.txt"
+                "sample_sequence.txt",
+                "sequences.txt",
+                "test_sequence_16k.txt",
+                "test_sequences_16k.txt",
             ]
 
             missing_files = []
+            empty_files = []
             existing_files = []
 
             for file_name in test_files:
                 file_path = examples_dir / file_name
-                if file_path.exists():
-                    existing_files.append(str(file_path))
-                else:
+                if not file_path.exists():
                     missing_files.append(str(file_path))
+                elif file_path.stat().st_size == 0:
+                    empty_files.append(str(file_path))
+                else:
+                    existing_files.append(str(file_path))
 
-            # Also check examples directory structure
-            examples_main = self.project_root / "examples"
-            files_in_examples = list(examples_main.glob("*.txt")) if examples_main.exists() else []
-
-            success = len(existing_files) > 0 or len(files_in_examples) > 0
+            success = not missing_files and not empty_files
             self.results["tests"]["example_data"] = {
                 "status": "passed" if success else "failed",
                 "examples_dir": str(examples_dir),
                 "existing_files": existing_files,
                 "missing_files": missing_files,
-                "files_in_examples": [str(f) for f in files_in_examples],
+                "empty_files": empty_files,
                 "examples_dir_exists": examples_dir.exists()
             }
             if success:
-                self.log("✅ Example data test passed")
+                self.log(f"✅ Example data test passed ({len(existing_files)}/{len(test_files)} files)")
             else:
-                self.log("❌ Example data test failed", "ERROR")
+                self.log(f"❌ Example data test failed (missing={missing_files}, empty={empty_files})", "ERROR")
             return success
         except Exception as e:
             self.results["tests"]["example_data"] = {
