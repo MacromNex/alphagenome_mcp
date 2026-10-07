@@ -90,37 +90,31 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 - Python 3.10+
 - Internet connection for package installation
 
-### Create Environment
+### Quick Setup
 
-Please strictly follow the information in `reports/step3_environment.md` for detailed environment setup. Example workflow:
+The easiest way to set up the environment is using the provided setup script:
 
 ```bash
-# Navigate to the MCP directory
-cd /home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/alphagenome_mcp
+cd alphagenome_mcp
+bash quick_setup.sh
+```
 
-# Check package manager availability (prefer mamba)
-if command -v mamba &> /dev/null; then
-    PKG_MGR="mamba"
-else
-    PKG_MGR="conda"
-fi
-echo "Using package manager: $PKG_MGR"
+This will automatically create the environment and install all dependencies including the AlphaGenome SDK.
 
+### Manual Installation (Alternative)
+
+If you prefer manual installation:
+
+```bash
 # Create conda environment
-$PKG_MGR create -p ./env python=3.11 pip -y
+mamba create -p ./env python=3.11 pip -y
+mamba activate ./env
 
-# Activate environment
-$PKG_MGR activate ./env
-# Alternative: mamba run -p ./env python script.py
-
-# Install core dependencies
-$PKG_MGR run -p ./env pip install loguru click pandas numpy tqdm
-
-# Install AlphaGenome SDK
-$PKG_MGR run -p ./env pip install alphagenome
+# Install dependencies
+pip install loguru click pandas numpy tqdm alphagenome
 
 # Install MCP dependencies
-$PKG_MGR run -p ./env pip install fastmcp
+pip install fastmcp
 
 # Verify installation
 $PKG_MGR run -p ./env python -c "import fastmcp, alphagenome; print('✓ Installation successful')"
