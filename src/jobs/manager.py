@@ -24,6 +24,24 @@ class JobStatus(Enum):
     FAILED = "failed"
     CANCELLED = "cancelled"
 
+def select_result_file(job_dir: Path) -> Optional[Path]:
+    """Return the job's result payload file, never the metadata sidecar.
+
+    A job directory holds both ``metadata.json`` (job bookkeeping) and
+    ``result.json`` (the payload written by the script). Selecting the first
+    ``*.json`` by directory order could pick ``metadata.json``, which has no
+    top-level ``success`` key, so callers saw ``success=False`` and an
+    ``output_file`` pointing at the metadata file.
+    """
+    result_file = job_dir / "result.json"
+    if result_file.exists():
+        return result_file
+    for candidate in sorted(job_dir.glob("*.json")):
+        if candidate.name != "metadata.json":
+            return candidate
+    return None
+
+
 class JobManager:
     """Manages asynchronous job execution."""
 
@@ -161,13 +179,13 @@ class JobManager:
 
                     # Try to load the result for verification
                     try:
-                        result_files = list(job_dir.glob("*.json"))
-                        if result_files:
-                            with open(result_files[0]) as f:
+                        result_file = select_result_file(job_dir)
+                        if result_file is not None:
+                            with open(result_file) as f:
                                 result = json.load(f)
                             metadata["result_preview"] = {
                                 "success": result.get("success", False),
-                                "output_file": str(result_files[0])
+                                "output_file": str(result_file)
                             }
                     except Exception as e:
                         pass  # Don't fail the job if we can't read the result
@@ -223,13 +241,11 @@ class JobManager:
                 "error": f"Job not completed. Current status: {metadata['status']}"
             }
 
-        # Load output - look for any JSON files in job directory
+        # Load the script payload (result.json), never metadata.json
         job_dir = self.jobs_dir / job_id
-        result_files = list(job_dir.glob("*.json"))
+        output_file = select_result_file(job_dir)
 
-        if result_files:
-            # Use the first JSON file found
-            output_file = result_files[0]
+        if output_file is not None:
             try:
                 with open(output_file) as f:
                     result = json.load(f)
