@@ -633,10 +633,10 @@ def get_example_data() -> dict:
 
     examples = {
         "sequences": {
-            "sample_sequence.txt": "Single DNA sequence (60 bp)",
-            "test_sequences.txt": "Multiple test sequences (3 sequences)",
+            "sample_sequence.txt": "Single DNA sequence (59 bp)",
+            "sequences.txt": "Multiple DNA sequences for batch analysis (7 sequences)",
             "test_sequence_16k.txt": "Large test sequence (16k bp)",
-            "test_sequences_16k.txt": "Multiple large sequences"
+            "test_sequences_16k.txt": "Multiple large sequences (3 x 16k bp)"
         },
         "genomic_intervals": {
             "example": "chr1:1000000-1002048",
