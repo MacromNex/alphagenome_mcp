@@ -254,12 +254,15 @@ Add to `~/.claude/settings.json`:
 {
   "mcpServers": {
     "AlphaGenome-MCP-Server": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/alphagenome_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/alphagenome_mcp/src/server.py"]
+      "command": "<REPO_PATH>/env/bin/python",
+      "args": ["<REPO_PATH>/src/server.py"]
     }
   }
 }
 ```
+
+> Replace `<REPO_PATH>` with the absolute path to this checkout (e.g. `$(pwd)`),
+> so `command` points at `env/bin/python` and `args` at `src/server.py`.
 
 ---
 
@@ -342,12 +345,15 @@ Add to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "AlphaGenome-MCP-Server": {
-      "command": "/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/alphagenome_mcp/env/bin/python",
-      "args": ["/home/xux/Desktop/NucleicMCP/NucleicMCP/tool-mcps/alphagenome_mcp/src/server.py"]
+      "command": "<REPO_PATH>/env/bin/python",
+      "args": ["<REPO_PATH>/src/server.py"]
     }
   }
 }
 ```
+
+> Replace `<REPO_PATH>` with the absolute path to this checkout (e.g. `$(pwd)`),
+> so `command` points at `env/bin/python` and `args` at `src/server.py`.
 
 ### Example Prompts
 
