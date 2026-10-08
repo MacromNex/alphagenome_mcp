@@ -84,12 +84,12 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 > The import check in the Manual Installation block below still passes:
 > `✓ Installation successful`.
 >
-> **Note on the two setup paths below (added 2026-09-27).** This machine already has a working
-> environment at `./env` -- Python **3.11.16**, with `fastmcp` 4.0.5, `alphagenome` 0.9.0 and the
-> remaining dependencies already installed -- so **do not run `quick_setup.sh` against it**: the
-> script creates a *Python 3.10* prefix and installs only `fastmcp`. `quick_setup.sh` is meant for
-> a fresh checkout; on this machine keep using `mamba run -p ./env python <script>`, as every
-> command below does.
+> **Note on the two setup paths below (added 2026-09-27; updated 2026-10-08).** This machine already
+> has a working environment at `./env` -- Python **3.11.16**, with `fastmcp` 4.0.5, `alphagenome` 0.9.0
+> and the remaining dependencies already installed -- so **do not run `quick_setup.sh` against it**:
+> the script (re)creates the `./env` prefix from scratch (Python 3.11 + the same dependency set as
+> the Manual Installation block below). `quick_setup.sh` is meant for a fresh checkout; on this
+> machine keep using `mamba run -p ./env python <script>`, as every command below does.
 >
 
 ### Prerequisites

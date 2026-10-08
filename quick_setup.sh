@@ -5,15 +5,21 @@
 set -e
 cd "$(dirname "$0")"
 
-echo "Setting up AlphaGenome MCP..."
+# Keep this in sync with the Manual Installation block in README.md.
+PY_VERSION=3.11
+DEPS="fastmcp loguru click pandas numpy tqdm alphagenome"
 
-# Create conda/mamba environment with Python 3.10
-(command -v mamba >/dev/null 2>&1 && mamba create -p ./env python=3.10 -y) || \
-(command -v conda >/dev/null 2>&1 && conda create -p ./env python=3.10 -y) || \
+echo "Setting up AlphaGenome MCP (Python ${PY_VERSION})..."
+
+# Create conda/mamba environment
+(command -v mamba >/dev/null 2>&1 && mamba create -p ./env "python=${PY_VERSION}" pip -y) || \
+(command -v conda >/dev/null 2>&1 && conda create -p ./env "python=${PY_VERSION}" pip -y) || \
 (echo "Warning: Neither mamba nor conda found, creating venv instead" && python3 -m venv ./env)
 
-# Install MCP dependencies
-./env/bin/pip install --ignore-installed fastmcp
+# Install the full dependency set (not just fastmcp)
+# shellcheck disable=SC2086
+./env/bin/pip install ${DEPS}
 
 echo "Setup complete for AlphaGenome MCP!"
 echo "To activate: conda activate ./env"
+echo "Run the server with: mamba run -p ./env python src/server.py"
