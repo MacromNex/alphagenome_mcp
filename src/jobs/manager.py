@@ -192,8 +192,16 @@ class JobManager:
                         pass  # Don't fail the job if we can't read the result
 
                 else:
-                    metadata["status"] = JobStatus.FAILED.value
-                    metadata["error"] = f"Process exited with code {process.returncode}"
+                    # A cancelled job must stay cancelled: terminate() unblocks
+                    # this thread, and the resulting negative return code must
+                    # not overwrite the status cancel_job() already persisted.
+                    latest = self._load_metadata(job_id) or {}
+                    if latest.get("status") == JobStatus.CANCELLED.value:
+                        metadata["status"] = JobStatus.CANCELLED.value
+                        metadata.pop("error", None)
+                    else:
+                        metadata["status"] = JobStatus.FAILED.value
+                        metadata["error"] = f"Process exited with code {process.returncode}"
 
             except Exception as e:
                 metadata["status"] = JobStatus.FAILED.value
