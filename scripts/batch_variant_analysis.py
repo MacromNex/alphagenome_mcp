@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional, Union
 sys.path.insert(0, str(Path(__file__).parent / "lib"))
 
 from file_io import write_output
-from utils import handle_error, report_failure
+from utils import handle_error, report_failure, validate_organism
 from variant_effect_prediction import run_variant_effect_prediction
 from variant_scoring import run_variant_scoring
 
@@ -67,6 +67,8 @@ def run_batch_variant_analysis(
     script_name = "batch_variant_analysis.py"
 
     try:
+        # Reject organisms the API does not support (BUG-Z)
+        organism = validate_organism(organism)
         if analysis_type not in ANALYSIS_TYPES:
             raise ValueError(f"analysis_type must be one of {list(ANALYSIS_TYPES)}")
         if not variants:

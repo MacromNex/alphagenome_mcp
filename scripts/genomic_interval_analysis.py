@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 from alphagenome_client import AlphaGenomeClient
 from file_io import write_output
 from parsers import parse_interval_string, validate_genomic_coordinates
-from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure
+from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure, validate_organism
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -80,6 +80,8 @@ def run_genomic_interval_analysis(
     script_name = "genomic_interval_analysis.py"
 
     try:
+        # Reject organisms the API does not support (BUG-Z)
+        organism = validate_organism(organism)
         # Parse and validate interval
         chromosome, start, end = parse_interval_string(interval)
         validate_genomic_coordinates(chromosome, start, end)

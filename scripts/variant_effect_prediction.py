@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 from alphagenome_client import AlphaGenomeClient
 from file_io import write_output
 from parsers import parse_interval_string, parse_variant_string, validate_variant_in_interval
-from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure
+from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure, validate_organism
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -86,6 +86,8 @@ def run_variant_effect_prediction(
     script_name = "variant_effect_prediction.py"
 
     try:
+        # Reject organisms the API does not support (BUG-Z)
+        organism = validate_organism(organism)
         # Parse and validate variant
         var_chromosome, var_position, ref, alt = parse_variant_string(variant)
 

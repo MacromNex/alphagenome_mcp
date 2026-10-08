@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 
 from alphagenome_client import AlphaGenomeClient
 from file_io import load_sequences_from_file, write_output
-from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure
+from utils import get_api_key, handle_error, add_metadata, resolve_requested_output_types, report_failure, validate_organism
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -85,6 +85,8 @@ def run_batch_sequence_analysis(
     script_name = "batch_sequence_analysis.py"
 
     try:
+        # Reject organisms the API does not support (BUG-Z)
+        organism = validate_organism(organism)
         # Validate input file
         input_path = Path(input_file)
         if not input_path.exists():

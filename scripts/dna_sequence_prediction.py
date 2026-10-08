@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent / "lib"))
 
 from alphagenome_client import AlphaGenomeClient
 from file_io import load_sequence_from_file, write_output
-from utils import get_api_key, handle_error, add_metadata, create_sequence_metadata, resolve_requested_output_types, report_failure
+from utils import get_api_key, handle_error, add_metadata, create_sequence_metadata, resolve_requested_output_types, report_failure, validate_organism
 
 # ==============================================================================
 # Configuration (extracted from use case)
@@ -81,6 +81,8 @@ def run_dna_sequence_prediction(
     script_name = "dna_sequence_prediction.py"
 
     try:
+        # Reject organisms the API does not support (BUG-Z)
+        organism = validate_organism(organism)
         # Input validation and loading
         if input_sequence and input_file:
             raise ValueError("Specify either input_sequence or input_file, not both")
