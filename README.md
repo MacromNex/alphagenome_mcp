@@ -30,7 +30,8 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 ```
 ./
 ├── README.md               # This file
-├── env/                    # Conda environment
+├── quick_setup.sh          # Fresh-checkout setup (Python 3.11 + full deps)
+├── env/                    # Conda environment (not tracked)
 ├── src/
 │   ├── server.py           # MCP server (18 tools)
 │   └── jobs/               # Job management system
@@ -40,9 +41,11 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 │   ├── variant_effect_prediction.py    # Variant impact prediction
 │   ├── variant_scoring.py              # Pathogenicity scoring
 │   ├── batch_sequence_analysis.py      # Multi-sequence processing
+│   ├── batch_variant_analysis.py       # Multi-variant processing (one job)
 │   └── output_metadata.py              # API metadata retrieval
 ├── examples/
 │   └── data/               # Demo data
+│       ├── README.md                  # Demo data description
 │       ├── sample_sequence.txt         # 59bp test sequence
 │       ├── sequences.txt              # 7 sequences for batch testing
 │       ├── test_sequence_16k.txt      # Large sequence (16KB)
@@ -53,9 +56,15 @@ The AlphaGenome-MCP-Server provides access to Google DeepMind's AlphaGenome mode
 │   ├── genomic_interval_analysis_config.json
 │   ├── variant_analysis_config.json
 │   └── batch_analysis_config.json
-└── repo/                   # Original AlphaGenome repository
+├── tests/                  # Integration tests and test prompts
+├── reports/                # Test reports / artifacts
+└── repo/                   # (optional, untracked) upstream AlphaGenome repo
     └── AlphaGenome-MCP-Server/
 ```
+
+> `repo/` is intentionally **not** tracked (see `.gitignore`). The `scripts/`
+> entry points work without it; `examples/use_case_*.py` require it to be
+> present locally.
 
 ---
 
