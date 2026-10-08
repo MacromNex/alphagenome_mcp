@@ -20,3 +20,5 @@ output/
 test_output/
 logs/
 .venv/
+# machine-generated integration test output (rewritten on every run)
+reports/step7_integration_tests.json
