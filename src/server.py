@@ -16,6 +16,11 @@ MCP_ROOT = SCRIPT_DIR.parent
 SCRIPTS_DIR = MCP_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 sys.path.insert(0, str(SCRIPTS_DIR))
+# appended (not prepended) so the runtime `jobs/` data dir at the repo root
+# cannot shadow the `jobs` package under src/
+sys.path.append(str(MCP_ROOT))
+
+from src import __version__
 
 # Set mock mode for all operations
 os.environ["ALPHAGENOME_USE_MOCK"] = "true"
@@ -23,7 +28,7 @@ os.environ["ALPHAGENOME_USE_MOCK"] = "true"
 from jobs.manager import job_manager
 
 # Create MCP server
-mcp = FastMCP("AlphaGenome-MCP-Server")
+mcp = FastMCP("AlphaGenome-MCP-Server", version=__version__)
 
 # ==============================================================================
 # Job Management Tools (for async operations)
