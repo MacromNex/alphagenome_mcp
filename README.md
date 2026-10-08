@@ -716,12 +716,13 @@ mamba run -p ./env python tests/run_integration_tests.py
 ### Starting Dev Server
 
 ```bash
-# Run MCP server in development mode
-mamba run -p ./env fastmcp dev src/server.py
-
-# Test tools interactively
-mamba run -p ./env fastmcp dev src/server.py --tools
+# Run the MCP Inspector against the server (FastMCP 4.x syntax)
+mamba run -p ./env fastmcp dev inspector src/server.py
 ```
+
+FastMCP 4.x has no `--tools` flag: the Inspector UI
+(`http://127.0.0.1:6274`) lists and runs every tool, and creates a temporary
+`@modelcontextprotocol/inspector` environment on first use (needs Node/npx).
 
 ### Adding New Tools
 
