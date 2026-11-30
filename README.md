@@ -2,6 +2,29 @@
 
 > AI-powered genomic analysis MCP server providing comprehensive DNA sequence prediction, variant analysis, and genomic feature annotation using Google DeepMind's AlphaGenome models.
 
+## Quick Start with Docker
+
+### Approach 1: Pull Pre-built Image from GitHub
+```bash
+docker pull ghcr.io/macromnex/alphagenome_mcp:latest
+claude mcp add alphagenome -- docker run -i --rm --user `id -u`:`id -g` -e ALPHAGENOME_API_KEY -v `pwd`:`pwd` ghcr.io/macromnex/alphagenome_mcp:latest
+```
+
+### Approach 2: Build Docker Image Locally
+```bash
+git clone https://github.com/MacromNex/alphagenome_mcp.git
+cd alphagenome_mcp
+docker build -t alphagenome_mcp:latest .
+claude mcp add alphagenome -- docker run -i --rm --user `id -u`:`id -g` -e ALPHAGENOME_API_KEY -v `pwd`:`pwd` alphagenome_mcp:latest
+```
+
+**Note:** Run from your project directory; `` `pwd` `` is mounted so the server can read your inputs and write outputs.
+Use absolute paths under that directory for input and output files.
+
+No API key is baked into the image. `-e ALPHAGENOME_API_KEY` forwards the key from your shell environment
+(`export ALPHAGENOME_API_KEY=...` first). Note: the current server forces mock mode
+(`ALPHAGENOME_USE_MOCK=true` in `src/server.py`), so tools return simulated predictions and the key is not used yet.
+
 ## Table of Contents
 - [Overview](#overview)
 - [Installation](#installation)

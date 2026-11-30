@@ -1,0 +1,33 @@
+{
+  "mcp_name": "alphagenome_mcp",
+  "image": "alphagenome_mcp:latest",
+  "image_size": "990MB",
+  "gpu": false,
+  "docker_args": [
+    "-e",
+    "ALPHAGENOME_API_KEY"
+  ],
+  "docker_volumes": [],
+  "weights_baked": [],
+  "smoke_test": {
+    "initialize": "pass",
+    "tools_list": 18,
+    "sync_call": {
+      "tool": "predict_dna_sequence",
+      "result": "pass",
+      "evidence": "{\"status\": \"success\", \"success\": true, ... \"predictions\": {\"atac_accessibility\": [0.9402, 0.0777], \"cage_tss\": [0.7326, 0.4166], ...}} -- MOCK output (server forces mock mode, see known_issues)"
+    },
+    "async_job": {
+      "tool": "submit_dna_sequence_prediction",
+      "result": "pass",
+      "detail": "re-run with updated harness: job completed and get_job_result returned the (mock) prediction JSON"
+    },
+    "missing_key_check": "Script run in the image without mock mode and without a key: {\"success\": false, \"error\": \"API key required. Set ALPHAGENOME_API_KEY environment variable or use --api-key\", \"type\": \"ValueError\"}"
+  },
+  "known_issues": [
+    "MOCK ONLY: src/server.py:21 and src/jobs/manager.py:36,62 hard-code os.environ['ALPHAGENOME_USE_MOCK']='true', and scripts/lib/alphagenome_client.py:313-321 raises NotImplementedError('Real AlphaGenome API client not implemented in simplified version') when mock is off. Every tool returns random simulated predictions; ALPHAGENOME_API_KEY is accepted but never used to call Google's API. With a key and mock off, scripts fail with that NotImplementedError.",
+    "predict_dna_sequence(sequence=...) fails with 'Must specify either input_sequence or input_file': src/server.py:131-138 passes sequence= but scripts/dna_sequence_prediction.py:44 expects input_sequence= (the kwarg is swallowed by **kwargs). input_file works.",
+    "The official alphagenome client package (installed in the local env) is not imported by any MCP code path, so it is not installed in the image."
+  ],
+  "status": "partial"
+}
